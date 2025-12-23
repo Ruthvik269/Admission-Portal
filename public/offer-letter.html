@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Offer Letter | JSSSTU</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .letter-container {
+            width: 800px;
+            min-height: 1000px;
+            background: white;
+            margin: 40px auto;
+            padding: 80px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Watermark */
+        .letter-container::before {
+            content: "JSSSTU";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 150px;
+            color: rgba(30, 58, 138, 0.03);
+            font-weight: 800;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #1e3a8a;
+            font-weight: 700;
+        }
+
+        .university-details {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .ref-date {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .salutation {
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .content {
+            line-height: 1.8;
+            font-size: 15px;
+            text-align: justify;
+        }
+
+        .highlight {
+            font-weight: 700;
+            color: #1e3a8a;
+            text-decoration: underline;
+        }
+
+        .details-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .details-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .details-label {
+            width: 150px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .closing {
+            margin-top: 60px;
+        }
+
+        .signature {
+            margin-top: 40px;
+        }
+
+        .signature-img {
+            width: 150px;
+            margin-bottom: 10px;
+            filter: grayscale(1);
+        }
+
+        .footer {
+            margin-top: 80px;
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        @media print {
+            body {
+                background: none;
+            }
+
+            .letter-container {
+                margin: 0;
+                box-shadow: none;
+                width: 100%;
+            }
+
+            .print-btn {
+                display: none;
+            }
+        }
+
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .print-btn:hover {
+            background: #d97706;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+
+    <div class="letter-container" id="letterContent">
+        <div class="header">
+            <div class="logo-text">JSSSTU</div>
+            <div class="university-details">
+                JSS Science and Technology University<br>
+                Mysuru, Karnataka 570006<br>
+                admissions@jssstuniv.in | +91 821 2548285
+            </div>
+        </div>
+
+        <div class="ref-date">
+            <span>Ref: JSSSTU/ADM/2025/<span id="refId">...</span></span>
+            <span id="currentDate">Date: ...</span>
+        </div>
+
+        <div class="salutation">Dear <span id="studentName">Student</span>,</div>
+
+        <div class="content">
+            Congratulations! We are pleased to inform you that based on your exceptional performance in the Engineering
+            Entrance Examination and subsequent counseling, you have been provisionally selected for admission to <span
+                class="highlight">JSS Science and Technology University</span> for the academic session 2025-26.
+            <br><br>
+            The University Admission Committee is impressed with your academic merit and is confident that you will
+            thrive in our rigorous academic environment. Your selection reflects your hard work and potential to
+            contribute significantly to the university community.
+        </div>
+
+        <div class="details-box">
+            <div class="details-row">
+                <div class="details-label">Entrance Rank</div>
+                <div>#<span id="studentRank">...</span></div>
+            </div>
+            <div class="details-row">
+                <div class="details-label">Entrance Score</div>
+                <div><span id="studentScore">...</span>%</div>
+            </div>
+            <div class="details-row" style="margin-top: 15px;">
+                <div class="details-label">Allotted Branch</div>
+                <div class="highlight" id="allottedBranch">...</div>
+            </div>
+        </div>
+
+        <div class="content">
+            Please note that this offer is provisional and subject to the verification of your original documents and
+            fulfillment of the eligibility criteria as prescribed by the university. You are required to complete the
+            final admission formalities and fee payment by the scheduled date to secure your seat.
+            <br><br>
+            We look forward to welcoming you to our campus and witnessing your growth as a future technocrat.
+        </div>
+
+        <div class="closing">
+            Best Regards,<br>
+            <div class="signature">
+                <div style="font-weight: 700; color: #1e3a8a;">Prof. (Dr.) A. N. Santosh Kumar</div>
+                <div style="font-size: 13px; color: #64748b;">Registrar, JSSSTU</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            This is a computer-generated document and does not require a physical signature for validity.<br>
+            © 2025 JSS Science and Technology University. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        async function loadOfferData() {
+            const res = await fetch('/api/student/status');
+            if (!res.ok) {
+                alert('Session expired. Please login again.');
+                window.location.href = 'index.html';
+                return;
+            }
+            const data = await res.json();
+
+            if (data.status !== 'accepted') {
+                document.body.innerHTML = '<h1 style="text-align:center; margin-top:100px;">Offer Letter Not Available Yet.</h1>';
+                return;
+            }
+
+            document.getElementById('studentName').textContent = data.name;
+            document.getElementById('studentRank').textContent = data.rank;
+            document.getElementById('studentScore').textContent = data.score;
+            document.getElementById('allottedBranch').textContent = data.branch_name;
+            document.getElementById('refId').textContent = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('currentDate').textContent = 'Date: ' + new Date().toLocaleDateString('en-GB');
+
+            // Auto trigger print if wanted
+            // window.print();
+        }
+
+        loadOfferData();
+    </script>
+</body>
+
+</html>

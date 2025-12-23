@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Portal | JSS Science and Technology University</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .hero {
+            height: 80vh;
+            background: linear-gradient(rgba(30, 58, 138, 0.7), rgba(30, 58, 138, 0.7)), url('college_campus_hero_1766458964342.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            font-weight: 300;
+        }
+
+        .cta-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: -5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .testimonial-card {
+            border-left: 4px solid var(--secondary);
+            font-style: italic;
+        }
+
+        .login-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .branch-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+
+    <nav class="flex justify-between align-center">
+        <div class="logo">JSSSTU PORTAL</div>
+        <div class="flex gap-1 align-center">
+            <button class="btn btn-outline" style="border-color: white; color: white;"
+                onclick="showLogin()">Login</button>
+            <button class="btn btn-secondary" onclick="window.location.href='register.html'">Apply Now</button>
+            <button id="themeToggle" class="btn" style="padding: 0.5rem;"><i data-lucide="moon"></i></button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content animate-fade-up">
+            <h1>Build Your Future With Us</h1>
+            <p>Empowering the next generation of engineers with world-class education and state-of-the-art innovation.
+            </p>
+            <div class="flex gap-1 justify-center">
+                <button class="btn btn-secondary btn-lg"
+                    onclick="document.getElementById('process').scrollIntoView({behavior:'smooth'})">Explore
+                    Process</button>
+                <button class="btn btn-primary btn-lg" onclick="showLogin()">Student Dashboard</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="cta-cards mb-2">
+            <div class="glass-card flex align-center gap-1" onclick="window.location.href='register.html'"
+                style="cursor: pointer;">
+                <div class="p-1"
+                    style="background: rgba(245, 158, 11, 0.1); border-radius: 50%; color: var(--secondary);">
+                    <i data-lucide="user-plus"></i>
+                </div>
+                <div>
+                    <h4>New Registration</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-slate);">Start your application journey.</p>
+                </div>
+            </div>
+            <div class="glass-card flex align-center gap-1" onclick="showLogin()" style="cursor: pointer;">
+                <div class="p-1" style="background: rgba(30, 58, 138, 0.1); border-radius: 50%; color: var(--primary);">
+                    <i data-lucide="layout-dashboard"></i>
+                </div>
+                <div>
+                    <h4>Check Status</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-slate);">View your results and offer letter.</p>
+                </div>
+            </div>
+            <div class="glass-card flex align-center gap-1"
+                onclick="document.getElementById('branches').scrollIntoView({behavior:'smooth'})"
+                style="cursor: pointer;">
+                <div class="p-1" style="background: rgba(16, 185, 129, 0.1); border-radius: 50%; color: var(--accent);">
+                    <i data-lucide="book-open"></i>
+                </div>
+                <div>
+                    <h4>View Branches</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-slate);">Explore available engineering courses.</p>
+                </div>
+            </div>
+        </div>
+
+        <section id="process" class="mt-2">
+            <h2 class="text-center mb-2" style="text-align: center;">Admission Journey</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>1. Online Registration</h4>
+                    <p>Create your profile with primary details, rank, and score credentials.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>2. Preference Selection</h4>
+                    <p>Select up to 3 engineering branches and rank them using our intuitive drag-and-drop system.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>3. Admin Review</h4>
+                    <p>Your application is reviewed by the university admission board based on merit and seat
+                        availability.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>4. Admission Confirmation</h4>
+                    <p>Download your offer letter and complete the document verification process.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="branches" class="mt-2">
+            <h2 class="mb-1">Available Branches</h2>
+            <div id="branchGrid" class="branch-preview-grid">
+                <!-- Loaded via JS -->
+            </div>
+        </section>
+
+        <section class="mt-2">
+            <h2 class="mb-1">Success Stories</h2>
+            <div class="flex gap-1" style="flex-wrap: wrap;">
+                <div class="glass-card testimonial-card" style="flex: 1; min-width: 300px;">
+                    <p>"The admission portal made it so easy to reorder my preferences. I got into CSE, exactly where I
+                        wanted to be!"</p>
+                    <div class="mt-1">Rank #120 - Class of 2024</div>
+                </div>
+                <div class="glass-card testimonial-card" style="flex: 1; min-width: 300px;">
+                    <p>"Real-time status updates and a professional interface. JSSSTU is truly ahead of its time."</p>
+                    <div class="mt-1">Rank #45 - Class of 2024</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-overlay">
+        <div class="glass-card" style="width: 100%; max-width: 400px;">
+            <div class="flex justify-between align-center mb-1">
+                <h3>Welcome Back</h3>
+                <button onclick="hideLogin()"
+                    style="background: none; border: none; font-size: 1.5rem; color: var(--text-slate); cursor: pointer;">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Email Address / Username</label>
+                <div style="position: relative;">
+                    <i data-lucide="mail"
+                        style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                    <input type="email" id="email" placeholder="email@example.com" style="padding-left: 2.5rem;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div style="position: relative;">
+                    <i data-lucide="lock"
+                        style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                    <input type="password" id="password" placeholder="••••••••" style="padding-left: 2.5rem;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Login As</label>
+                <select id="role">
+                    <option value="student">Student</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="login()">Sign In</button>
+            <p class="mt-1" style="text-align: center; color: var(--text-slate); font-size: 0.9rem;">
+                Don't have an account? <a href="register.html" style="color: var(--primary); font-weight: 600;">Register
+                    Now</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function showLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+        function hideLogin() { document.getElementById('loginModal').style.display = 'none'; }
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            themeBtn.innerHTML = `<i data-lucide="${target === 'dark' ? 'sun' : 'moon'}"></i>`;
+            lucide.createIcons();
+        });
+
+        async function loadBranches() {
+            const res = await fetch('/api/branches');
+            const branches = await res.json();
+            const grid = document.getElementById('branchGrid');
+            grid.innerHTML = branches.map(b => `
+                <div class="glass-card">
+                    <div style="color: var(--secondary); margin-bottom: 0.5rem;"><i data-lucide="cpu"></i></div>
+                    <h4 style="margin-bottom: 0.5rem;">${b.name}</h4>
+                    <div class="flex justify-between align-center" style="font-size: 0.8rem; color: var(--text-slate);">
+                        <span>Cutoff: <strong>${b.cutoff_score}%</strong></span>
+                        <span class="badge ${b.available_seats > 0 ? 'badge-accepted' : 'badge-declined'}">
+                            ${b.available_seats} Seats Left
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, role })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                window.location.href = data.role === 'admin' ? 'admin-dashboard.html' : 'student-dashboard.html';
+            } else {
+                alert(data.error);
+            }
+        }
+
+        loadBranches();
+
+        // Particle Injection
+        function createParticles() {
+            const container = document.querySelector('.bg-pattern');
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.width = p.style.height = (Math.random() * 50 + 10) + 'px';
+                p.style.animationDelay = Math.random() * 20 + 's';
+                p.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+
+</html>

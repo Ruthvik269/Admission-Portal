@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration | Admission Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+        }
+
+        .step-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .step-progress::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+            transition: 0.3s;
+        }
+
+        .step.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-container">
+        <div class="glass-card animate-fade-up" style="width: 100%; max-width: 500px; background: white;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--primary);">Application Profile</h2>
+                <p style="color: var(--text-slate);">Complete your registration to start applying.</p>
+            </div>
+
+            <div class="step-progress">
+                <div id="step1Dot" class="step active">1</div>
+                <div id="step2Dot" class="step">2</div>
+            </div>
+
+            <form id="registrationForm">
+                <!-- Step 1: Basic Info -->
+                <div id="step1">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <div style="position: relative;">
+                            <i data-lucide="user"
+                                style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                            <input type="text" id="name" placeholder="John Doe" required style="padding-left: 2.5rem;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div style="position: relative;">
+                            <i data-lucide="mail"
+                                style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                            <input type="email" id="email" placeholder="john@example.com" required
+                                style="padding-left: 2.5rem;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div style="position: relative;">
+                            <i data-lucide="lock"
+                                style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                            <input type="password" id="password" placeholder="••••••••" required
+                                style="padding-left: 2.5rem;">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width: 100%;" onclick="nextStep()">Continue <i
+                            data-lucide="arrow-right"></i></button>
+                </div>
+
+                <!-- Step 2: Academic Info -->
+                <div id="step2" style="display: none;">
+                    <div class="form-group">
+                        <label>Entrance Exam Rank</label>
+                        <div style="position: relative;">
+                            <i data-lucide="award"
+                                style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                            <input type="number" id="rank" placeholder="e.g. 500" required
+                                style="padding-left: 2.5rem;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Score Percentage (%)</label>
+                        <div style="position: relative;">
+                            <i data-lucide="percent"
+                                style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.2rem; color: var(--text-slate);"></i>
+                            <input type="number" step="0.1" id="score" placeholder="e.g. 95.5" required
+                                style="padding-left: 2.5rem;">
+                        </div>
+                    </div>
+                    <div class="flex gap-1 mt-2">
+                        <button type="button" class="btn btn-outline" style="flex: 1;" onclick="prevStep()"><i
+                                data-lucide="arrow-left"></i> Back</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 2;">Finish Registration <i
+                                data-lucide="check"></i></button>
+                    </div>
+                </div>
+            </form>
+
+            <p class="mt-2" style="text-align: center; color: var(--text-slate); font-size: 0.9rem;">
+                Already have an account? <a href="index.html" style="color: var(--primary); font-weight: 600;">Sign
+                    In</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function nextStep() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (!name || !email || !password) return alert('Please fill Step 1 details');
+
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            document.getElementById('step2Dot').classList.add('active');
+        }
+
+        function prevStep() {
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2Dot').classList.remove('active');
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rank = document.getElementById('rank').value;
+            const score = document.getElementById('score').value;
+
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password, rank, score })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                alert('Registration successful! Please login.');
+                window.location.href = 'index.html';
+            } else {
+                alert(data.error);
+            }
+        });
+    </script>
+</body>
+
+</html>

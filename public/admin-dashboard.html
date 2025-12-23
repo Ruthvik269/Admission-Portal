@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | JSSSTU Admissions</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--primary);
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 2rem 1rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem;
+            background: var(--bg-light);
+            min-height: 100vh;
+        }
+
+        .sidebar-nav-item {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .sidebar-nav-item:hover,
+        .sidebar-nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            padding: 1.5rem;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .kpi-icon {
+            background: rgba(30, 58, 138, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .student-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-sidebar">
+        <div>
+            <div class="logo mb-2" style="color: white; padding-left: 1rem;">JSSSTU ADMIN</div>
+            <div class="sidebar-nav-item active" onclick="showTab('main')"><i data-lucide="layout"></i> Dashboard</div>
+            <div class="sidebar-nav-item" onclick="showTab('requests')"><i data-lucide="inbox"></i> Pending <span
+                    id="pendingBadge" class="badge"
+                    style="background: var(--danger); color: white; display: none;">0</span></div>
+            <div class="sidebar-nav-item" onclick="showTab('branches')"><i data-lucide="settings-2"></i> Branch Config
+            </div>
+            <div class="sidebar-nav-item" onclick="showTab('analytics')"><i data-lucide="bar-chart-3"></i> Detailed
+                Stats</div>
+        </div>
+        <div>
+            <button class="btn btn-outline" style="width: 100%; border-color: rgba(255,255,255,0.3); color: white;"
+                onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="flex justify-between align-center mb-2">
+            <div>
+                <h2 id="tabTitle">Administrative Overview</h2>
+                <p id="currentDate" style="color: var(--text-slate); font-size: 0.9rem;">Date Loading...</p>
+            </div>
+            <div class="flex gap-1 align-center">
+                <button id="themeToggle" class="btn btn-outline" style="padding: 0.5rem;"><i
+                        data-lucide="sun"></i></button>
+                <div class="glass-card flex align-center gap-1" style="padding: 0.5rem 1rem;">
+                    <i data-lucide="shield-check" style="color: var(--accent);"></i> Super Admin
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Tab -->
+        <div id="tab-main" class="tab-content">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i data-lucide="users"></i></div>
+                    <div style="color: var(--text-slate); font-size: 0.8rem;">Total Applications</div>
+                    <h2 id="kpiTotal">0</h2>
+                </div>
+                <div class="kpi-card" style="border-bottom: 4px solid var(--danger);">
+                    <div class="kpi-icon" style="color: var(--danger); background: rgba(239, 68, 68, 0.1);"><i
+                            data-lucide="clock"></i></div>
+                    <div style="color: var(--text-slate); font-size: 0.8rem;">Pending Review</div>
+                    <h2 id="kpiPending">0</h2>
+                </div>
+                <div class="kpi-card" style="border-bottom: 4px solid var(--accent);">
+                    <div class="kpi-icon" style="color: var(--accent); background: rgba(16, 185, 129, 0.1);"><i
+                            data-lucide="user-check"></i></div>
+                    <div style="color: var(--text-slate); font-size: 0.8rem;">Accepted</div>
+                    <h2 id="kpiAccepted">0</h2>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="color: var(--secondary); background: rgba(245, 158, 11, 0.1);"><i
+                            data-lucide="university"></i></div>
+                    <div style="color: var(--text-slate); font-size: 0.8rem;">Available Seats</div>
+                    <h2 id="kpiSeats">0</h2>
+                </div>
+            </div>
+
+            <div class="flex gap-2" style="flex-wrap: wrap;">
+                <div class="glass-card" style="flex: 2; min-width: 500px;">
+                    <h3>Seat Utilization by Branch</h3>
+                    <canvas id="seatsChart" height="150"></canvas>
+                </div>
+                <div class="glass-card" style="flex: 1; min-width: 300px;">
+                    <h3>Application Status</h3>
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card mt-2">
+                <h3>Top Merit Students</h3>
+                <table id="topStudentsTable">
+                    <thead>
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Rank</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody><!-- Data --></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Requests Tab -->
+        <div id="tab-requests" class="tab-content" style="display: none;">
+            <div class="glass-card">
+                <div class="flex justify-between align-center mb-1">
+                    <h3>Review Pending Applications</h3>
+                    <div class="flex gap-1">
+                        <input type="text" placeholder="Search by name..." id="reqSearch" style="width: 250px;">
+                    </div>
+                </div>
+                <div id="pendingContainer">
+                    <!-- Cards or Table -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Branches Tab -->
+        <div id="tab-branches" class="tab-content" style="display: none;">
+            <div class="grid"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;"
+                id="branchMgmtContainer">
+                <!-- Branch Config Cards -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        let charts = {};
+
+        async function init() {
+            await loadAnalytics();
+            await loadRequests();
+            await loadBranchConfig();
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.sidebar-nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).style.display = 'block';
+            event.currentTarget.classList.add('active');
+            document.getElementById('tabTitle').textContent = tabName.charAt(0).toUpperCase() + tabName.slice(1) + " Management";
+        }
+
+        async function loadAnalytics() {
+            const res = await fetch('/api/admin/analytics/summary');
+            const data = await res.json();
+            if (data.error) return window.location.href = 'index.html';
+
+            // Fill KPIs
+            const statusRatio = data.statusRatio || [];
+            const branchStats = data.branchStats || [];
+
+            const total = statusRatio.reduce((a, b) => a + b.count, 0);
+            const pending = (statusRatio.find(s => s.status === 'pending') || { count: 0 }).count;
+            const accepted = (statusRatio.find(s => s.status === 'accepted') || { count: 0 }).count;
+            const availSeats = branchStats.reduce((a, b) => a + b.available_seats, 0);
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiPending').textContent = pending;
+            document.getElementById('kpiAccepted').textContent = accepted;
+            document.getElementById('kpiSeats').textContent = availSeats;
+
+            const pBadge = document.getElementById('pendingBadge');
+            if (pending > 0) { pBadge.textContent = pending; pBadge.style.display = 'inline-block'; }
+
+            // Charts
+            renderCharts(data);
+
+            // Top Students
+            document.querySelector('#topStudentsTable tbody').innerHTML = data.topStudents.map(s => `
+                <tr>
+                    <td><div class="student-avatar">${s.name.charAt(0)}</div></td>
+                    <td>${s.name}</td>
+                    <td>${s.email || 'N/A'}</td>
+                    <td>#${s.rank}</td>
+                    <td><span style="color:var(--accent); font-weight:bold;">${s.score}%</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCharts(data) {
+            const chartColors = ['#1e3a8a', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316', '#84cc16'];
+
+            // Seats Chart
+            if (charts.seats) charts.seats.destroy();
+            charts.seats = new Chart(document.getElementById('seatsChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.branchStats.map(b => b.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Filled Seats',
+                        data: data.branchStats.map(b => b.total_seats - b.available_seats),
+                        backgroundColor: chartColors
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            // Status Chart
+            if (charts.status) charts.status.destroy();
+            charts.status = new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.statusRatio.map(s => s.status.toUpperCase()),
+                    datasets: [{
+                        data: data.statusRatio.map(s => s.count),
+                        backgroundColor: ['#f59e0b', '#10b981', '#ef4444']
+                    }]
+                }
+            });
+        }
+
+        async function loadRequests() {
+            const res = await fetch('/api/admin/requests');
+            const students = await res.json();
+            const container = document.getElementById('pendingContainer');
+
+            if (students.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-slate);">No pending applications currently.</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead><tr><th>Student</th><th>Score</th><th>Preferences (Click to Allot)</th><th>Action</th></tr></thead>
+                    <tbody>
+                        ${students.map(s => `
+                            <tr>
+                                <td>
+                                    <div class="flex align-center gap-1">
+                                        <div class="student-avatar">${s.name.charAt(0)}</div>
+                                        <div>
+                                            <div style="font-weight: 600;">${s.name}</div>
+                                            <div style="font-size: 0.75rem; color: var(--text-slate);">Rank #${s.rank}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge" style="background: rgba(16,185,129,0.1); color: var(--accent);">${s.score}%</span></td>
+                                <td>
+                                    <div class="flex gap-0-5">
+                                        ${s.preferences.map(p => `
+                                            <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border-color: ${s.score < p.cutoff_score ? 'var(--danger)' : 'var(--primary)'}" 
+                                                    onclick="handleApplication(${s.id}, ${p.branch_id}, 'accepted')">
+                                                P${p.priority}: ${p.branch_name.split(' ')[0]}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn" style="color: var(--danger);" onclick="handleApplication(${s.id}, null, 'declined')"><i data-lucide="user-x"></i></button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            lucide.createIcons();
+        }
+
+        async function loadBranchConfig() {
+            const res = await fetch('/api/branches');
+            const branches = await res.json();
+            const container = document.getElementById('branchMgmtContainer');
+
+            container.innerHTML = branches.map(b => `
+                <div class="glass-card">
+                    <div class="flex justify-between align-center mb-1">
+                        <h4 style="color: var(--primary);">${b.name}</h4>
+                        <i data-lucide="cpu" style="color: var(--secondary);"></i>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Cutoff Score (%)</label>
+                        <input type="number" step="0.1" value="${b.cutoff_score}" id="cutoff-${b.id}">
+                    </div>
+                    <div class="flex justify-between align-center mt-1">
+                        <div style="font-size: 0.8rem; color: var(--text-slate);">
+                            Seats: <strong>${b.total_seats - b.available_seats}</strong> / ${b.total_seats} Filled
+                        </div>
+                        <button class="btn btn-secondary" onclick="updateCutoff(${b.id})" style="padding: 0.5rem 1rem;">Update</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function handleApplication(studentId, branchId, action) {
+            if (!confirm(`Are you sure you want to ${action} this application?`)) return;
+            const res = await fetch('/api/admin/handle-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ studentId, branchId, action })
+            });
+            if (res.ok) {
+                alert(`Application ${action}!`);
+                init();
+            } else {
+                const err = await res.json();
+                alert(err.error);
+            }
+        }
+
+        async function updateCutoff(branchId) {
+            const cutoffScore = document.getElementById(`cutoff-${branchId}`).value;
+            const res = await fetch('/api/admin/update-cutoff', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ branchId, cutoffScore })
+            });
+            if (res.ok) alert('Cutoff updated successfully!');
+        }
+
+        async function logout() {
+            await fetch('/api/logout');
+            window.location.href = 'index.html';
+        }
+
+        init();
+        function createParticles() {
+            const container = document.createElement('div');
+            container.className = 'bg-pattern';
+            document.body.prepend(container);
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.width = p.style.height = (Math.random() * 50 + 10) + 'px';
+                p.style.animationDelay = Math.random() * 20 + 's';
+                p.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+
+</html>

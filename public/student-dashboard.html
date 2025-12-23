@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Engineering College Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        .profile-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(var(--secondary), var(--secondary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            border: 4px solid var(--glass-border);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .pref-item {
+            background: var(--bg-white);
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 1rem;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .pref-item.dragging {
+            opacity: 0.5;
+        }
+
+        .priority-badge {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+    <nav class="flex justify-between align-center">
+        <div class="logo">JSSSTU STUDENT</div>
+        <div class="flex align-center gap-1">
+            <div id="notifyBell" style="position: relative; cursor: pointer;">
+                <i data-lucide="bell"></i>
+                <span
+                    style="position: absolute; top: -5px; right: -5px; background: var(--secondary); width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--primary);"></span>
+            </div>
+            <span id="userNameHeader" style="font-weight: 600;">Student</span>
+            <button class="btn btn-secondary" onclick="logout()" style="padding: 0.5rem 1rem;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <!-- Left: Profile & Status -->
+            <div style="flex: 1; min-width: 320px;">
+                <div class="glass-card animate-fade-up">
+                    <div class="flex flex-col align-center text-center">
+                        <div class="profile-img" id="avatarImg">S</div>
+                        <h2 id="userName">User Name</h2>
+                        <p id="userEmail" style="color: var(--text-slate); font-size: 0.9rem;">email@example.com</p>
+
+                        <div class="mt-1" id="statusBadge">
+                            <!-- Status -->
+                        </div>
+                    </div>
+
+                    <div class="mt-2" id="applicationProgress">
+                        <div class="flex justify-between mb-0-5" style="font-size: 0.8rem; font-weight: 600;">
+                            <span>Application Pipepline</span>
+                            <span id="progressPct">30%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div id="progressBar" class="progress-bar" style="width: 30%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div style="color: var(--primary);"><i data-lucide="award" style="width: 1.2rem;"></i></div>
+                            <small>Rank</small>
+                            <div id="userRank" style="font-weight: 700;">#0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div style="color: var(--secondary);"><i data-lucide="percent" style="width: 1.2rem;"></i>
+                            </div>
+                            <small>Score</small>
+                            <div id="userScore" style="font-weight: 700;">0%</div>
+                        </div>
+                    </div>
+
+                    <div id="allottedCard" class="glass-card mt-2"
+                        style="display: none; background: linear-gradient(135deg, var(--accent), #059669); color: white; border: none;">
+                        <div class="flex align-center gap-1">
+                            <i data-lucide="check-circle" style="width: 2rem; height: 2rem;"></i>
+                            <div>
+                                <h4 style="color: white;">Admission Confirmed!</h4>
+                                <p style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 0.25rem;">Allotted Branch:</p>
+                                <p id="allottedBranch" style="font-size: 1.1rem; font-weight: 700;">Branch Name</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary mt-1" style="width: 100%; border: none;"
+                            onclick="window.open('offer-letter.html', '_blank')">
+                            Download Offer Letter <i data-lucide="download"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Priority Choice -->
+            <div style="flex: 2; min-width: 450px;" id="selectionArea">
+                <div class="glass-card animate-fade-up" style="animation-delay: 0.2s;">
+                    <h3>Branch Selection</h3>
+                    <p id="selectionNote" class="mb-1" style="color: var(--text-slate); font-size: 0.9rem;">Choose and
+                        prioritize your top 3 engineering branches.</p>
+
+                    <div id="eligibilityWarning"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem;">
+                        <div>
+                            <h4 class="mb-1 flex align-center gap-0-5"><i data-lucide="layers" style="width: 1rem;"></i>
+                                Catalog</h4>
+                            <div id="branchCatalog" style="max-height: 450px; overflow-y: auto; padding-right: 0.5rem;">
+                                <!-- Branches -->
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 flex align-center gap-0-5"><i data-lucide="list-ordered"
+                                    style="width: 1rem;"></i> My Preferences</h4>
+                            <div id="preferenceList">
+                                <!-- Reorderable Items -->
+                            </div>
+                            <div id="emptyPref"
+                                style="text-align: center; color: var(--text-slate); padding: 2rem; border: 2px dashed var(--glass-border); border-radius: 1rem;">
+                                Select branches from the catalog to build your list.
+                            </div>
+                            <button id="submitBtn" class="btn btn-primary mt-2" style="width: 100%; display: none;"
+                                onclick="submitChoices()">
+                                Submit Preferences <i data-lucide="send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let selectedIds = [];
+        let branches = [];
+        let studentData = null;
+
+        async function init() {
+            await loadStudent();
+            await loadBranches();
+        }
+
+        async function loadStudent() {
+            const res = await fetch('/api/student/status');
+            if (!res.ok) return window.location.href = 'index.html';
+            studentData = await res.json();
+
+            document.getElementById('userName').textContent = studentData.name;
+            document.getElementById('userNameHeader').textContent = studentData.name;
+            document.getElementById('userEmail').textContent = studentData.email;
+            document.getElementById('userRank').textContent = `#${studentData.rank}`;
+            document.getElementById('userScore').textContent = `${studentData.score}%`;
+            document.getElementById('avatarImg').textContent = studentData.name.charAt(0);
+
+            const badge = document.getElementById('statusBadge');
+            badge.innerHTML = `<span class="badge badge-${studentData.status}">${studentData.status}</span>`;
+
+            // Progress logic
+            let progress = 30;
+            if (studentData.preferences && studentData.preferences.length > 0) progress = 60;
+            if (studentData.status === 'accepted') {
+                progress = 100;
+                confetti({
+                    particleCount: 150, spread: 70, origin: { y: 0.6 },
+                    colors: ['#1e3a8a', '#f59e0b', '#10b981']
+                });
+                document.getElementById('allottedCard').style.display = 'block';
+                document.getElementById('allottedBranch').textContent = studentData.branch_name;
+                document.getElementById('selectionArea').style.display = 'none';
+            }
+            if (studentData.status === 'declined') progress = 100;
+
+            document.getElementById('progressPct').textContent = `${progress}%`;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            if (studentData.preferences) {
+                selectedIds = studentData.preferences.map(p => p.branch_id);
+                renderPreferences();
+            }
+        }
+
+        async function loadBranches() {
+            const res = await fetch('/api/branches');
+            branches = await res.json();
+
+            checkGlobalEligibility();
+            renderCatalog();
+        }
+
+        function checkGlobalEligibility() {
+            const minCutoff = Math.min(...branches.map(b => b.cutoff_score));
+            if (studentData.score < minCutoff) {
+                document.getElementById('eligibilityWarning').innerHTML = `
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 1rem; border-radius: 0.75rem; color: var(--danger); font-size: 0.85rem; margin-bottom: 1rem;">
+                        <strong>Note:</strong> Your score is currently below all branch cutoffs. You may still select preferences, but admission is unlikely.
+                    </div>
+                `;
+            }
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('branchCatalog');
+            grid.innerHTML = branches.map(b => {
+                const isSelected = selectedIds.includes(b.id);
+                return `
+                    <div class="glass-card mb-1 p-1" style="padding: 0.75rem; cursor: pointer; border-color: ${isSelected ? 'var(--primary)' : 'var(--glass-border)'}; opacity: ${isSelected ? 0.6 : 1}" 
+                         onclick="${isSelected ? '' : `addPref(${b.id})`}">
+                        <h4 style="font-size: 0.9rem;">${b.name}</h4>
+                        <div class="flex justify-between mt-0-5" style="font-size: 0.75rem; color: var(--text-slate);">
+                            <span>Min: ${b.cutoff_score}%</span>
+                            <span>${b.available_seats} Seats</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addPref(id) {
+            if (selectedIds.length >= 3) return alert('Max 3 choices allowed');
+            selectedIds.push(id);
+            renderPreferences();
+            renderCatalog();
+        }
+
+        function removePref(id) {
+            selectedIds = selectedIds.filter(sid => sid !== id);
+            renderPreferences();
+            renderCatalog();
+        }
+
+        function renderPreferences() {
+            const list = document.getElementById('preferenceList');
+            const submitBtn = document.getElementById('submitBtn');
+            const empty = document.getElementById('emptyPref');
+
+            if (selectedIds.length === 0) {
+                list.innerHTML = "";
+                empty.style.display = "block";
+                submitBtn.style.display = "none";
+                return;
+            }
+
+            empty.style.display = "none";
+            submitBtn.style.display = "block";
+
+            list.innerHTML = selectedIds.map((id, index) => {
+                const b = branches.find(x => x.id === id);
+                return `
+                    <div class="pref-item" draggable="true" ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragend="handleDragEnd(event)" data-id="${id}">
+                        <div class="priority-badge">${index + 1}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 0.9rem;">${b ? b.name : 'Unknown Branch'}</div>
+                        </div>
+                        <button onclick="removePref(${id})" style="background: none; border: none; color: var(--danger); cursor: pointer;"><i data-lucide="x-circle"></i></button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+
+            if (studentData && studentData.preferences && JSON.stringify(selectedIds) === JSON.stringify(studentData.preferences.map(p => p.branch_id))) {
+                submitBtn.textContent = "Choice Locked";
+                submitBtn.className = "btn btn-outline mt-2";
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.textContent = "Update Preferences";
+                submitBtn.className = "btn btn-primary mt-2";
+                submitBtn.disabled = false;
+            }
+        }
+
+        // DnD logic
+        let dragged = null;
+        function handleDragStart(e) { dragged = e.currentTarget; e.currentTarget.classList.add('dragging'); }
+        function handleDragEnd(e) { e.currentTarget.classList.remove('dragging'); }
+        function handleDragOver(e) { e.preventDefault(); }
+        function handleDrop(e) {
+            e.preventDefault();
+            const target = e.currentTarget;
+            const targetId = parseInt(target.dataset.id);
+            const draggedId = parseInt(dragged.dataset.id);
+            if (targetId === draggedId) return;
+
+            const from = selectedIds.indexOf(draggedId);
+            const to = selectedIds.indexOf(targetId);
+            selectedIds.splice(from, 1);
+            selectedIds.splice(to, 0, draggedId);
+            renderPreferences();
+        }
+
+        async function submitChoices() {
+            const res = await fetch('/api/student/choose-branch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ branchIds: selectedIds })
+            });
+            if (res.ok) {
+                alert('Preferences updated successfully!');
+                await loadStudent();
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout');
+            window.location.href = 'index.html';
+        }
+
+        init();
+
+        function createParticles() {
+            const container = document.querySelector('.bg-pattern');
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.width = p.style.height = (Math.random() * 50 + 10) + 'px';
+                p.style.animationDelay = Math.random() * 20 + 's';
+                p.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+
+</html>
